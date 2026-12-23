@@ -20,8 +20,15 @@ The plugin has no npm dependencies.
 1. Open **Settings → AI → Agent Plugins → Manage registries… → Add…**.
 2. Choose **URL**, paste the link above, name the registry **Elevator Wars**, and confirm.
 3. Wait for **Ready**. Select **Install** on the **Elevator Wars** card. Choose the project or all projects and approve the install.
-4. Open **Custom Apps → Plugins → Elevator Wars**. Two built-in dispatchers start racing in an editor tab.
-5. Start a **new ACP chat** with Codex, Claude or Junie.
+4. Start a **new ACP chat** with Codex, Claude or Junie.
+
+## Start with @ElevatorWars
+
+Send **`@ElevatorWars`** on its own in the chat. You can also type `@elev` and select **ElevatorWars** from the suggestions.
+The agent opens the arena in an editor tab and resumes a paused race.
+If the race has ended, the agent starts another with the same strategies and seed.
+
+To open the arena without an agent, choose **Custom Apps → Plugins → Elevator Wars**.
 
 ## First race
 
@@ -92,7 +99,7 @@ You can also ask the agent to run the show. It uses the MCP tool `event` to trig
 | [Custom App](plugins/elevator-wars/apps/elevator-wars.yaml) | Runs the clock, draws the towers and handles audience controls. |
 | [MCP server](plugins/elevator-wars/mcp.json) | Exposes `facts`, `preview`, `deploy`, `event` and `control` over stdio. |
 | [CLI](plugins/elevator-wars/apps/elevator-wars/cli.mjs) | Runs seeded races and tournaments without changing the live arena. Air downloads the archive and checks its SHA-256. |
-| [Skills](plugins/elevator-wars/skills) | Teach the agent how to tune a dispatcher and compete in a duel. |
+| [Skills](plugins/elevator-wars/skills) | Teach the agent how to launch the arena, tune a dispatcher and compete in a duel. |
 
 The app and MCP clients share one local arena per OS user across projects.
 The arena uses `~/Library/Application Support/elevator-wars/` on macOS and `$XDG_STATE_HOME/elevator-wars/` on Linux.
