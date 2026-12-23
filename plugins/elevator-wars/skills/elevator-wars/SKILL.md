@@ -28,7 +28,8 @@ Keep both strategies. Never reset the arena on a launch.
 ## Speak in the arena
 
 On launch, call the Elevator Wars MCP tool `say` once as `host`. Use the player's language.
-Write an original one-sentence challenge in `message`. Suggest one available action with `suggest`.
+Address the player directly in `message`. Ask a short question or give them a challenge they can try right now.
+Suggest one available action with `suggest`.
 For example, invite the player to press Conference +24 and guess which tower clears floor 12 first.
 Skip the suggestion for a finished race. Respect requests for a quiet launch.
 

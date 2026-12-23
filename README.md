@@ -32,7 +32,10 @@ To open the arena without an agent, choose **Custom Apps → Plugins → Elevato
 
 ## Race radio
 
-Watch the little robot below the towers. The host gives you a challenge when you launch the game with `@ElevatorWars`.
+The robot waves and speaks to you in a speech bubble below the towers.
+Click the robot to replay the animation or the text to reveal the whole message.
+With reduced motion on, the app shows the message immediately.
+The host gives you a challenge when you launch the game with `@ElevatorWars`.
 Blue and Gold can comment on their queues, explain a change or suggest a test.
 Click a suggested action to try it. The agent's suggestion alone leaves the race unchanged.
 Open **History** to read earlier messages.

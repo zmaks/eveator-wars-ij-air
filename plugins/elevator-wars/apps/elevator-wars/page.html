@@ -26,24 +26,62 @@ small, .muted { color:var(--color-text-secondary); font-size:12px }
 #progress { height:100%; background:var(--air-color-accent) }
 input { width:88px }
 .stats { display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:4px }
-#radio { --signal:var(--air-color-accent); margin:10px 0; padding:9px 12px; border-radius:6px;
-  background:var(--color-background-secondary); display:flex; align-items:center; flex-wrap:wrap; gap:10px }
+#radio { --signal:#56e5cf; --ink:#101629; --rim:color-mix(in srgb,var(--signal) 58%,var(--ink));
+  --paper:color-mix(in srgb,var(--signal) 7%,var(--ink)); margin:10px 0;
+  display:grid; grid-template-columns:80px minmax(0,1fr); gap:10px; align-items:center }
 #radio[data-speaker="blue"] { --signal:#58d7ff }
 #radio[data-speaker="gold"] { --signal:#ffc35e }
-#radio[data-speaker="arena"] { --signal:var(--color-text-secondary) }
-#radio[hidden] { display:none }
-#pilot { color:var(--signal); width:36px; height:36px; flex:none }
-#speech { flex:1 1 180px; min-width:0; line-height:1.45; overflow-wrap:anywhere }
-#speaker { font-size:11px; letter-spacing:.06em; font-weight:600; color:var(--color-text-secondary) }
+#radio[data-speaker="arena"] { --signal:#b7a1ff }
+#radio[hidden], #radio [hidden] { display:none }
+#radio #replay { display:block; width:100%; height:auto; aspect-ratio:1; padding:0; border:0; background:transparent; cursor:pointer }
+#radio #replay #pilot { display:block; width:100%; height:100%; max-width:none; max-height:none; color:var(--signal); overflow:visible }
+#speech { position:relative; min-width:0; padding:9px 14px 11px; border:2px solid var(--rim); border-radius:14px;
+  color:#f5f8ff; background:var(--paper); transform-origin:-16px 54%; line-height:1.45; overflow-wrap:anywhere }
+#speech::before, #speech::after { content:""; position:absolute; top:calc(50% - 7px); left:-20px; width:20px;
+  height:20px; clip-path:polygon(0 50%,100% 0,100% 100%); background:var(--rim) }
+#speech::after { left:-15px; width:16px; top:calc(50% - 4px); height:14px; background:var(--paper) }
+#radioHead { display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:11px; letter-spacing:.06em;
+  font-weight:600; color:var(--signal) }
+#recipient { padding:0 5px; border-radius:4px; background:var(--signal); color:var(--ink) }
+#stamp { color:#b5bdd2; font-variant-numeric:tabular-nums; font-weight:400 }
+#radio #history { color:#cbd4ea; font-size:12px; margin-left:auto; min-height:20px; padding:0 4px }
+#radio #history:hover { color:var(--signal); background:var(--ink) }
+#words { display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; margin-top:4px }
+#message { flex:1 1 260px; min-width:0; font-size:14px; white-space:pre-wrap }
+#unspoken { visibility:hidden }
+#announcement { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden }
 #past { margin:0 0 10px; padding:0 12px; border-left:2px solid var(--color-border-primary); overflow-wrap:anywhere }
 #past p { margin:6px 0 }
+#round, #open, #waves, #spark { opacity:0 }
+#pilot[data-mouth="round"] #round, #pilot[data-mouth="open"] #open { opacity:1 }
+#pilot[data-mouth] #smile { opacity:0 }
 @media(prefers-reduced-motion:no-preference) {
-  #eyes { transform-origin:center; animation:blink 4s infinite }
+  #eyes { transform-origin:44px 32px; animation:blink 4.8s infinite }
   @keyframes blink { 0%,92%,97%,100% { transform:scaleY(1) } 95% { transform:scaleY(.12) } }
-  .arrived #mouth { transform-origin:50% 69%; animation:talk .18s steps(2) 6 }
-  @keyframes talk { 50% { transform:scaleY(2.5) } }
-  .arrived #speech { animation:speak .22s ease-out }
-  @keyframes speak { from { opacity:.3; transform:translateY(3px) } }
+  #radio.speaking #head { transform-origin:44px 52px; animation:nod .56s ease-in-out infinite }
+  @keyframes nod { 0%,100% { transform:translateY(0) } 45% { transform:translateY(-2px) rotate(2deg) } }
+  .speaking #hand { transform-origin:21px 56px; animation:wave .38s ease-in-out 3 }
+  @keyframes wave { 0%,100% { transform:rotate(0) } 32% { transform:rotate(20deg) } 70% { transform:rotate(-12deg) } }
+  .speaking #spark { animation:ping .84s ease-out 2 }
+  @keyframes ping { 0% { opacity:0; transform:translateY(4px) } 28%,62% { opacity:1 } 100% { opacity:0; transform:translateY(-4px) } }
+  .speaking #waves { animation:voice .46s steps(4) infinite }
+  @keyframes voice { 0% { opacity:0; transform:translateX(-4px) } 35% { opacity:1 } 100% { opacity:0; transform:translateX(5px) } }
+  .speaking #speech { animation:reply .38s cubic-bezier(.22,.78,.25,1) }
+  @keyframes reply {
+    0% { opacity:0; transform:translateX(-12px) scale(.78,.58) }
+    65% { opacity:1; transform:scale(1,1.045); border-color:var(--signal) }
+    100% { transform:scale(1) }
+  }
+  .speaking #recipient { animation:notice .7s ease-in-out 2 }
+  @keyframes notice { 50% { box-shadow:0 0 0 4px color-mix(in srgb,var(--signal) 24%,transparent) } }
+  .speaking #spoken::after { content:""; position:absolute; width:2px; height:1em; margin-top:.2em; background:var(--signal) }
+}
+@media(max-width:550px) {
+  #radio { grid-template-columns:56px minmax(0,1fr); gap:12px }
+  #speech { padding:8px 10px }
+  #radioHead { gap:4px; font-size:10px }
+  #message { font-size:13px }
+  #stamp { display:none }
 }
 @media(max-width:550px) {
  body {padding:8px} article {padding:0 5px} .teams {gap:5px}
@@ -58,15 +96,53 @@ input { width:88px }
 <div class="teams"><article id="blue"></article><article id="gold"></article></div>
 <div id="stage"></div>
 <aside id="radio" aria-label="Race radio" hidden>
-  <svg id="pilot" viewBox="0 0 36 36" aria-hidden="true" shape-rendering="crispEdges">
-    <path fill="currentColor" d="M16 2h4v4h-4zM17 6h2v4h-2zM4 10h28v20H4zM1 15h3v9H1zM32 15h3v9h-3zM8 30h6v3H8zM22 30h6v3h-6z"/>
-    <path fill="#101629" d="M7 13h22v14H7z"/>
-    <path id="eyes" fill="currentColor" d="M11 16h4v5h-4zM21 16h4v5h-4z"/>
-    <path id="mouth" fill="currentColor" d="M15 24h6v1h-6z"/>
+  <button id="replay" class="btn-ghost" aria-label="Replay this message" title="Replay this message">
+  <svg id="pilot" viewBox="0 0 80 80" aria-hidden="true" shape-rendering="crispEdges">
+    <ellipse fill="#101629" opacity=".15" cx="43" cy="75" rx="24" ry="3"/>
+    <path fill="#101629" d="M26 49h34v5h6v14h-8v6H28v-6h-6V54h4z"/>
+    <path fill="#91a6c9" d="M28 51h30v16H28zM32 68h7v4h-7zM47 68h7v4h-7zM59 56h5v9h-5z"/>
+    <path fill="#e2efff" d="M30 52h26v12H30zM59 56h5v5h-5z"/>
+    <path fill="#192d4a" d="M35 54h16v8H35z"/>
+    <path fill="currentColor" d="M37 56h6v4h-6zM45 56h3v4h-3z"/>
+    <g id="hand">
+      <path fill="#101629" d="M20 59h-7v-5H7v-6H3V37h4v-5h6v2h5v6h4v10h-4v2h6v7z"/>
+      <path fill="#9db2ce" d="M15 49h3v5h5v3h-8z"/>
+      <path fill="#ecf6ff" d="M5 40h3v4h2V34h2v9h2v-7h2v10h2v-4h2v6h-4v3H9v-5H5z"/>
+      <path fill="currentColor" d="M10 48h6v3h-6z"/>
+    </g>
+    <g id="head">
+      <path fill="#101629" d="M41 17V9h-3V3h3V1h6v2h3v6h-3v8z"/>
+      <path fill="currentColor" d="M41 4h6v4h-6zM43 10h2v6h-2z"/>
+      <path fill="#101629" d="M24 14h38v3h5v6h5v18h-5v6h-4v4H24v-4h-5v-6h-4V23h4v-5h5z"/>
+      <path fill="currentColor" d="M17 26h4v12h-4zM66 26h4v12h-4z"/>
+      <path fill="#99b1d0" d="M26 16h34v3h4v4h1v20h-4v5H26v-3h-4V21h4z"/>
+      <path fill="#edf7ff" d="M26 16h34v3h4v21h-3v5H25v-3h-3V21h4z"/>
+      <path fill="#101629" d="M29 21h30v3h3v16h-3v4H29v-3h-4V25h4z"/>
+      <path fill="#283854" d="M29 23h29v2H31v2h-3v-2h1z"/>
+      <path id="eyes" fill="currentColor" d="M33 28h5v8h-5zM51 28h5v8h-5z"/>
+      <path fill="#fa8b98" d="M29 37h5v2h-5zM55 37h5v2h-5z"/>
+      <g fill="currentColor">
+        <path id="smile" d="M40 37h2v2h5v-2h2v3h-2v1h-5v-1h-2z"/>
+        <path id="round" d="M42 37h5v5h-5z"/>
+        <path id="open" d="M39 37h11v4h-2v2h-7v-2h-2z"/>
+      </g>
+    </g>
+    <path id="spark" fill="#ffc35e" d="M8 13h3v4h4v3h-4v4H8v-4H4v-3h4zM65 3h2v3h3v2h-3v3h-2V8h-3V6h3z"/>
+    <path id="waves" stroke="currentColor" stroke-width="2" fill="none" d="M68 40l2 2v4l-2 2m5-11 3 4v6l-3 4"/>
   </svg>
-  <div id="speech" role="status" aria-atomic="true"><div id="speaker"></div><div id="message"></div></div>
-  <button id="suggest" hidden></button>
-  <button id="history" class="btn-ghost" aria-controls="past" aria-expanded="false" hidden>History</button>
+  </button>
+  <div id="speech">
+    <div id="radioHead">
+      <span id="speaker"></span><span aria-hidden="true">→</span><span id="recipient">YOU</span>
+      <span id="stamp"></span>
+      <button id="history" class="btn-ghost" aria-controls="past" aria-expanded="false" hidden>History</button>
+    </div>
+    <div id="words">
+      <div id="message" aria-hidden="true" dir="auto"><span id="spoken"></span><span id="unspoken"></span></div>
+      <button id="suggest" hidden></button>
+    </div>
+    <div id="announcement" role="status" aria-atomic="true"></div>
+  </div>
 </aside>
 <div id="past" hidden></div>
 <div class="row">
@@ -128,6 +204,55 @@ function textNode(tag, text) {
   return node
 }
 const voices = {host:'Host', blue:'Blue coach', gold:'Gold coach', arena:'Arena'}
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
+const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter(undefined, {granularity:'grapheme'}) : null
+let speechFrame = 0
+function finishSpeech() {
+  cancelAnimationFrame(speechFrame)
+  speechFrame = 0
+  el('radio').classList.remove('speaking')
+  delete el('pilot').dataset.mouth
+  el('spoken').textContent += el('unspoken').textContent
+  el('unspoken').textContent = ''
+}
+function speak(note) {
+  finishSpeech()
+  const text = note.message
+  el('announcement').textContent = voices[note.speaker] + ' to you. ' + text
+  el('spoken').textContent = ''
+  el('unspoken').textContent = text
+  if (reduceMotion.matches || document.hidden) return finishSpeech()
+
+  const letters = segmenter ? Array.from(segmenter.segment(text), s => s.segment) : Array.from(text)
+  const interval = Math.min(36, 2350 / letters.length)
+  let start, next = 120, index = 0, end = 0
+  function frame(now) {
+    if (start === undefined) {
+      start = now
+      el('radio').classList.add('speaking')
+    }
+    const elapsed = now - start
+    if (elapsed >= 3500 || (index === letters.length && elapsed >= next)) return finishSpeech()
+    const before = end
+    while (index < letters.length && elapsed >= next) {
+      const letter = letters[index++]
+      end += letter.length
+      next += interval + (/[.!?…。，！？]/u.test(letter) ? 110 : /[,;:]/u.test(letter) ? 55 : 0)
+    }
+    if (before !== end) {
+      el('spoken').textContent = text.slice(0,end)
+      el('unspoken').textContent = text.slice(end)
+    }
+    const face = el('pilot').dataset
+    if (!index || /[.!?…。，！？,;:]/u.test(letters[index-1])) delete face.mouth
+    else face.mouth = Math.floor(elapsed / 94) % 2 ? 'round' : 'open'
+    speechFrame = requestAnimationFrame(frame)
+  }
+  speechFrame = requestAnimationFrame(frame)
+}
+reduceMotion.addEventListener('change', finishSpeech)
+document.addEventListener('visibilitychange', () => { if (document.hidden) finishSpeech() })
+el('message').addEventListener('click', finishSpeech)
 function showRadio(s) {
   const entries = s.radio ?? []
   const note = entries.at(-1)
@@ -142,8 +267,9 @@ function showRadio(s) {
   }
   if (JSON.stringify(last?.radio) === JSON.stringify(entries)) return
   panel.dataset.speaker = note.speaker
-  el('speaker').textContent = voices[note.speaker].toUpperCase() + '  ·  ' + note.at + 's'
-  el('message').textContent = note.message
+  el('replay').onclick = () => speak(note)
+  el('speaker').textContent = voices[note.speaker].toUpperCase()
+  el('stamp').textContent = '· ' + note.at + 's'
   el('history').hidden = entries.length < 2
   if (entries.length < 2) setHistory(false)
   el('past').replaceChildren(...entries.slice(0,-1).reverse().map(item => {
@@ -151,8 +277,7 @@ function showRadio(s) {
     p.append(textNode('strong',voices[item.speaker]+' · '+item.at+'s  '),textNode('span',item.message))
     return p
   }))
-  panel.classList.remove('arrived')
-  requestAnimationFrame(() => panel.classList.add('arrived'))
+  speak(note)
 }
 function setHistory(open) {
   el('past').hidden = !open
@@ -219,7 +344,7 @@ try {
   }
 } catch (e) { console.warn(e.message) }
 try {
-  const init = await request('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'elevator-wars',version:'1.1.0'},appCapabilities:{}})
+  const init = await request('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'elevator-wars',version:'1.1.1'},appCapabilities:{}})
   theme(init.hostContext)
   post({method:'ui/notifications/initialized',params:{}})
   await call('facts')
