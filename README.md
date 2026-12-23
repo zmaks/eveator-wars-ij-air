@@ -21,11 +21,7 @@ The plugin has no npm dependencies.
 2. Choose **URL**, paste the link above, name the registry **Elevator Wars**, and confirm.
 3. Wait for **Ready**. Select **Install** on the **Elevator Wars** card. Choose the project or all projects and approve the install.
 4. Open **Custom Apps → Plugins → Elevator Wars**. Two built-in dispatchers start racing in an editor tab.
-5. Start a **new ACP chat** with Codex, Claude or Junie after the CLI download finishes.
-
-If Agent Plugins is missing, use an Air build with Agent Plugins support.
-Enable `air.agent.plugins.enabled` in the IDE Registry if needed.
-Existing chats keep their original tools. After an update, start a new chat.
+5. Start a **new ACP chat** with Codex, Claude or Junie.
 
 ## First race
 
@@ -63,6 +59,31 @@ Give the losing agent a second chance.
 **Restart** keeps both strategies and clears the score and events. **Reset defaults** restores Local, Express and seed 42.
 A mid-race deployment changes future decisions. It preserves the score and trips in progress.
 An offline replay uses the latest strategies from the start.
+
+## What the agent does
+
+The agent designs a strategy. The simulator uses that strategy to choose each lift's next stop.
+The lifts keep moving while the agent works unless you pause the race.
+
+Here is how the agent handles the [first race](#first-race) prompt with the `elevator-coach` skill.
+
+1. **Inspect Gold.** The agent calls the MCP tool `facts` to read the queues, lift positions, current strategies and past events.
+2. **Write a candidate.** Suppose two lifts keep heading to the same floor while passengers wait elsewhere.
+   The agent can give `reserved` a negative weight so a lift prefers floors that other lifts have yet to claim.
+3. **Test against Express.** The agent runs the CLI command `bench` across 100 seeds.
+   Each seed gives both strategies the same passengers. The agent compares average costs and checks how each strategy handles a conference and a breakdown.
+4. **Test against Blue.** The agent calls the MCP tool `preview` to simulate a full race with the current seed and recorded events.
+   Both tests leave the live race unchanged.
+5. **Update Gold.** If the candidate improves on Express, the agent calls the MCP tool `deploy` for Gold.
+   The app shows the new name. The agent reports the measured costs and any trade-offs.
+   If you ask only for analysis, the agent leaves both strategies in place.
+
+In a duel, `elevator-duel` tells each agent to change only its own tower and leave the start to you.
+For a replay, the agent runs the CLI command `race` with both strategies, the seed and the recorded events.
+
+You can also ask the agent to run the show. It uses the MCP tool `event` to trigger incidents and `control` to change the clock.
+
+> Pause the race, send 24 people to the lobby queue, then resume at 4× speed. Leave both strategies unchanged.
 
 ## How the plugin works
 
