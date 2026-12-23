@@ -30,6 +30,22 @@ If the race has ended, the agent starts another with the same strategies and see
 
 To open the arena without an agent, choose **Custom Apps → Plugins → Elevator Wars**.
 
+## Race radio
+
+Watch the little robot below the towers. The host gives you a challenge when you launch the game with `@ElevatorWars`.
+Blue and Gold can comment on their queues, explain a change or suggest a test.
+Click a suggested action to try it. The agent's suggestion alone leaves the race unchanged.
+Open **History** to read earlier messages.
+
+Try this in the chat during a race.
+
+> Coach Gold in the arena. Tell me which floor to watch and why. Suggest an incident, then let me trigger it.
+
+Agents use the MCP tool `say` to post messages while they work.
+The host can also prepare lines for incidents, the halfway mark and the finish.
+The app fills in live queue counts and the score gap when it plays a line. This needs no background model calls.
+**Arena** marks built-in tips. **Restart** keeps the host's lines. **Reset defaults** clears them.
+
 ## First race
 
 Click **Pause**. Send this prompt to the agent.
@@ -97,7 +113,7 @@ You can also ask the agent to run the show. It uses the MCP tool `event` to trig
 | Part | What it does |
 | --- | --- |
 | [Custom App](plugins/elevator-wars/apps/elevator-wars.yaml) | Runs the clock, draws the towers and handles audience controls. |
-| [MCP server](plugins/elevator-wars/mcp.json) | Exposes `facts`, `preview`, `deploy`, `event` and `control` over stdio. |
+| [MCP server](plugins/elevator-wars/mcp.json) | Exposes `facts`, `say`, `preview`, `deploy`, `event` and `control` over stdio. |
 | [CLI](plugins/elevator-wars/apps/elevator-wars/cli.mjs) | Runs seeded races and tournaments without changing the live arena. Air downloads the archive and checks its SHA-256. |
 | [Skills](plugins/elevator-wars/skills) | Teach the agent how to launch the arena, tune a dispatcher and compete in a duel. |
 

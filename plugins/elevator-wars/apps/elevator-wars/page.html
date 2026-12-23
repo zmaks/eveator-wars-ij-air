@@ -11,7 +11,7 @@ header, .row, .score { display:flex; align-items:center; gap:8px; flex-wrap:wrap
 header, .score { justify-content:space-between }
 h1 { margin:0; font-size:18px; font-weight:600 }
 .row { margin:10px 0 }
-#stage svg { display:block; width:100%; max-height:58vh; margin:auto }
+#stage svg { display:block; width:100%; max-height:clamp(320px,52vh,600px); margin:auto }
 #stage { background:#101629; border-radius:6px }
 .teams { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:12px 0 }
 article { border-left:3px solid var(--team); padding:2px 10px }
@@ -26,6 +26,25 @@ small, .muted { color:var(--color-text-secondary); font-size:12px }
 #progress { height:100%; background:var(--air-color-accent) }
 input { width:88px }
 .stats { display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:4px }
+#radio { --signal:var(--air-color-accent); margin:10px 0; padding:9px 12px; border-radius:6px;
+  background:var(--color-background-secondary); display:flex; align-items:center; flex-wrap:wrap; gap:10px }
+#radio[data-speaker="blue"] { --signal:#58d7ff }
+#radio[data-speaker="gold"] { --signal:#ffc35e }
+#radio[data-speaker="arena"] { --signal:var(--color-text-secondary) }
+#radio[hidden] { display:none }
+#pilot { color:var(--signal); width:36px; height:36px; flex:none }
+#speech { flex:1 1 180px; min-width:0; line-height:1.45; overflow-wrap:anywhere }
+#speaker { font-size:11px; letter-spacing:.06em; font-weight:600; color:var(--color-text-secondary) }
+#past { margin:0 0 10px; padding:0 12px; border-left:2px solid var(--color-border-primary); overflow-wrap:anywhere }
+#past p { margin:6px 0 }
+@media(prefers-reduced-motion:no-preference) {
+  #eyes { transform-origin:center; animation:blink 4s infinite }
+  @keyframes blink { 0%,92%,97%,100% { transform:scaleY(1) } 95% { transform:scaleY(.12) } }
+  .arrived #mouth { transform-origin:50% 69%; animation:talk .18s steps(2) 6 }
+  @keyframes talk { 50% { transform:scaleY(2.5) } }
+  .arrived #speech { animation:speak .22s ease-out }
+  @keyframes speak { from { opacity:.3; transform:translateY(3px) } }
+}
 @media(max-width:550px) {
  body {padding:8px} article {padding:0 5px} .teams {gap:5px}
  .score strong { font-size:13px } .stats {font-size:11px}
@@ -38,6 +57,18 @@ input { width:88px }
 <div id="timeline"><div id="progress"></div></div>
 <div class="teams"><article id="blue"></article><article id="gold"></article></div>
 <div id="stage"></div>
+<aside id="radio" aria-label="Race radio" hidden>
+  <svg id="pilot" viewBox="0 0 36 36" aria-hidden="true" shape-rendering="crispEdges">
+    <path fill="currentColor" d="M16 2h4v4h-4zM17 6h2v4h-2zM4 10h28v20H4zM1 15h3v9H1zM32 15h3v9h-3zM8 30h6v3H8zM22 30h6v3h-6z"/>
+    <path fill="#101629" d="M7 13h22v14H7z"/>
+    <path id="eyes" fill="currentColor" d="M11 16h4v5h-4zM21 16h4v5h-4z"/>
+    <path id="mouth" fill="currentColor" d="M15 24h6v1h-6z"/>
+  </svg>
+  <div id="speech" role="status" aria-atomic="true"><div id="speaker"></div><div id="message"></div></div>
+  <button id="suggest" hidden></button>
+  <button id="history" class="btn-ghost" aria-controls="past" aria-expanded="false" hidden>History</button>
+</aside>
+<div id="past" hidden></div>
 <div class="row">
   <button class="btn-primary" id="pause">Pause</button>
   <div class="segmented" role="group" aria-label="Speed">
@@ -96,6 +127,39 @@ function textNode(tag, text) {
   node.textContent = text
   return node
 }
+const voices = {host:'Host', blue:'Blue coach', gold:'Gold coach', arena:'Arena'}
+function showRadio(s) {
+  const entries = s.radio ?? []
+  const note = entries.at(-1)
+  const panel = el('radio')
+  panel.hidden = !note
+  if (!note) return
+  const action = note.suggest && [...document.querySelectorAll('[data-event]')].find(b=>b.dataset.event === note.suggest)
+  el('suggest').hidden = !action || action.disabled
+  if (action) {
+    el('suggest').textContent = action.textContent
+    el('suggest').onclick = () => action.click()
+  }
+  if (JSON.stringify(last?.radio) === JSON.stringify(entries)) return
+  panel.dataset.speaker = note.speaker
+  el('speaker').textContent = voices[note.speaker].toUpperCase() + '  ·  ' + note.at + 's'
+  el('message').textContent = note.message
+  el('history').hidden = entries.length < 2
+  if (entries.length < 2) setHistory(false)
+  el('past').replaceChildren(...entries.slice(0,-1).reverse().map(item => {
+    const p = document.createElement('p')
+    p.append(textNode('strong',voices[item.speaker]+' · '+item.at+'s  '),textNode('span',item.message))
+    return p
+  }))
+  panel.classList.remove('arrived')
+  requestAnimationFrame(() => panel.classList.add('arrived'))
+}
+function setHistory(open) {
+  el('past').hidden = !open
+  el('history').setAttribute('aria-expanded',String(open))
+  el('history').textContent = open ? 'Hide history' : 'History'
+}
+el('history').onclick = () => setHistory(el('past').hidden)
 function render(s) {
   const done = s.time >= s.duration
   const gap = s.blue.cost - s.gold.cost
@@ -125,6 +189,7 @@ function render(s) {
   for (const b of document.querySelectorAll('[data-speed]')) b.setAttribute('aria-pressed',String(+b.dataset.speed === s.speed))
   for (const b of document.querySelectorAll('[data-event]')) b.disabled = done || s.events.length >= 40
   el('log').textContent = ['Seed '+s.seed,s.arrivals+' passengers',...s.events.slice(-3).map(e=>e.at+'s '+e.type)].join(' · ')
+  showRadio(s)
   last = s
 }
 async function call(name,args={}) {
@@ -154,7 +219,7 @@ try {
   }
 } catch (e) { console.warn(e.message) }
 try {
-  const init = await request('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'elevator-wars',version:'1.0.0'},appCapabilities:{}})
+  const init = await request('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'elevator-wars',version:'1.1.0'},appCapabilities:{}})
   theme(init.hostContext)
   post({method:'ui/notifications/initialized',params:{}})
   await call('facts')

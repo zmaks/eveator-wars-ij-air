@@ -2,6 +2,7 @@ import {readFile} from 'node:fs/promises'
 import {createInterface} from 'node:readline'
 import {arena} from './arena.mjs'
 import {scene} from './scene.mjs'
+import {suggestions, triggers} from './radio.mjs'
 import {events, features, race, sides} from './engine.mjs'
 
 const app = process.argv.includes('--app')
@@ -15,6 +16,7 @@ const strategy = object({
   rules: {type: 'array', maxItems: 8, items: object({if: choice(features), gte: {type: 'number'}, add: weights}, ['if', 'gte', 'add'])},
 }, ['name', 'weights'])
 const seed = {type: 'integer', minimum: 1, maximum: 2147483647}
+const line = {type:'string', minLength:1, maxLength:180}
 const tool = (name, description, inputSchema, readOnlyHint = false, destructiveHint = false) => ({
   name, description, inputSchema, annotations: {readOnlyHint, destructiveHint},
   ...(app ? {_meta: {ui: {visibility: ['app']}}} : {}),
@@ -25,6 +27,9 @@ const tools = [
   tool('control', 'Play, pause or change speed. Restart keeps strategies. Reset restores both presets.',
     object({command: choice(['restart','reset','play','pause','speed']), seed, speed: {type: 'integer', enum: [1,2,4,8]}}, ['command']), false, true),
   ...(app ? [tool('tick', 'Advance the race while the view is open.', object({}))] : [
+    tool('say', 'Speak to the player in the arena. An optional suggestion adds a button. Only a click triggers it. Host cues replace the script for future events. Use {blue} and {gold} for waiting counts and {gap} for the point gap.',
+      object({speaker:choice(['host',...sides]), message:line, suggest:choice(suggestions),
+        cues:object(Object.fromEntries(triggers.map(key=>[key,line])))}, ['message'])),
     tool('deploy', 'Replace one strategy. Cars finish their current trip. The higher floor score wins dispatch.',
       object({side: choice(sides), strategy}, ['side', 'strategy']), false, true),
     tool('preview', 'Replay the current event timeline from the start with one candidate. Lower cost wins. No live changes.',
@@ -37,8 +42,8 @@ async function answer(method, params) {
     case 'initialize': return {
       protocolVersion: params.protocolVersion ?? '2025-06-18',
       capabilities: {tools: {}, ...(app ? {resources: {}, experimental: {'x-air-app': {version: '1.0.0'}}} : {})},
-      serverInfo: {name: app ? 'elevator-arena' : 'elevator-wars', version: '1.0.0'},
-      instructions: 'Read facts before changing the shared race. Use preview to score a strategy, then deploy to the assigned side only.',
+      serverInfo: {name: app ? 'elevator-arena' : 'elevator-wars', version: '1.1.0'},
+      instructions: 'Read facts before changing the race. Use say for brief guidance in the arena. Use preview before deploying to the assigned side.',
     }
     case 'ping': return {}
     case 'resources/list': return {resources: app ? [{uri, name: 'Elevator Wars', mimeType}] : []}

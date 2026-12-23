@@ -8,7 +8,7 @@ import tarfile
 root = Path(__file__).resolve().parents[1]
 plugin = root / "plugins" / "elevator-wars"
 source = plugin / "apps" / "elevator-wars"
-files = ["elevator-wars", "cli.mjs", "engine.mjs", "arena.mjs", "server.mjs", "scene.mjs"]
+files = ["elevator-wars", "cli.mjs", "engine.mjs", "arena.mjs", "server.mjs", "scene.mjs", "radio.mjs"]
 output = root / "dist" / "elevator-wars.tar.gz"
 output.parent.mkdir(exist_ok=True)
 with output.open("wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as stream:

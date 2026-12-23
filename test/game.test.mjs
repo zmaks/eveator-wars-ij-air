@@ -6,6 +6,7 @@ import {join} from 'node:path'
 import {tmpdir} from 'node:os'
 import {fileURLToPath} from 'node:url'
 import {create, step, incident, snapshot, race, policy} from '../plugins/elevator-wars/apps/elevator-wars/engine.mjs'
+import {announce, say} from '../plugins/elevator-wars/apps/elevator-wars/radio.mjs'
 
 const root = fileURLToPath(new URL('../plugins/elevator-wars/apps/elevator-wars/',import.meta.url))
 const schedule = [{at:10,type:'conference'},{at:15,type:'break'},{at:45,type:'rush'},
@@ -36,6 +37,25 @@ test('CLI and live engine agree on a seeded race with incidents',()=>{
   assert.equal(result.status,0,result.stderr)
   assert.deepEqual(JSON.parse(result.stdout),race(37,'local','express',schedule))
 })
+test('radio messages use live values without affecting results', () => {
+  const game = create(99)
+  const before = snapshot(game)
+  say(game,{message:'Ready',suggest:'break',cues:{halfway:'Waiting: {blue} vs {gold}. Gap: {gap}.'}})
+  assert.deepEqual(snapshot(game),before)
+  assert.equal(game.broken,false)
+  for (let i=0; i<150; i++) step(game)
+  const {blue,gold} = snapshot(game)
+  announce(game,'halfway')
+  assert.equal(game.radio.at(-1).message,`Waiting: ${blue.waiting} vs ${gold.waiting}. Gap: ${Math.abs(blue.cost-gold.cost)}.`)
+  assert.equal(game.radio.at(-1).at,150)
+  assert.throws(()=>say(game,{speaker:'gold',message:'Oops',cues:{}}))
+  assert.throws(()=>say(game,{message:'x'.repeat(181)}))
+  assert.throws(()=>say(game,{message:'Go',suggest:'reset'}))
+  assert.throws(()=>say(game,{message:'Go',cues:{unknown:'x'}}))
+  for (let i=0; i<12; i++) say(game,{speaker:'blue',message:'Hint '+i})
+  assert.equal(game.radio.length,8)
+  assert.equal(game.radio[0].message,'Hint 4')
+})
 test('the app and concurrent MCP clients share one arena', async t => {
   const home = mkdtempSync(join(tmpdir(),'elevator-wars-'))
   t.after(()=>rmSync(home,{recursive:true,force:true}))
@@ -59,6 +79,7 @@ test('the app and concurrent MCP clients share one arena', async t => {
   const [init,list,page,first] = await rpc(true,['initialize',{}],['tools/list'],['resources/read',{uri:'ui://elevator-wars/main'}],call('tick'))
   assert.ok(init.capabilities.experimental['x-air-app'])
   assert.ok(list.tools.some(t=>t.name==='tick'))
+  assert.ok(!list.tools.some(t=>t.name==='say'))
   assert.match(page.contents[0].text,/function scene\(/)
   assert.equal(first.structuredContent.seed,42)
   const script = page.contents[0].text.split('<script type="module">')[1].split('</script>')[0]
@@ -67,6 +88,7 @@ test('the app and concurrent MCP clients share one arena', async t => {
   const [mcp,tools] = await rpc(false,['initialize',{}],['tools/list'])
   assert.ok(mcp.capabilities.tools)
   assert.ok(tools.tools.some(t=>t.name==='preview'))
+  assert.ok(tools.tools.some(t=>t.name==='say'))
   assert.ok(!tools.tools.some(t=>t.name==='tick'))
   await Promise.all(['blue','gold'].map(side=>rpc(false,call('deploy',{side,strategy:{name:side,weights:{drop:1}}}))))
   const [state,event] = await rpc(true,call('facts'),call('event',{type:'rush'}))
@@ -81,4 +103,19 @@ test('the app and concurrent MCP clients share one arena', async t => {
   assert.equal(restart.structuredContent.blue.strategy.name,'blue')
   assert.equal(restart.structuredContent.seed,123)
   assert.equal(reset.structuredContent.gold.strategy.name,'Express')
+  await rpc(true,call('control',{command:'pause'}))
+  await rpc(false,call('say',{message:'Проверим лифт?',suggest:'break',
+    cues:{break:'Смотри на второй лифт!',start:'Поехали!'}}))
+  const [paused,broken,again,cleared] = await rpc(true,call('facts'),call('event',{type:'break'}),
+    call('control',{command:'restart'}),call('control',{command:'reset'}))
+  assert.equal(paused.structuredContent.paused,true)
+  assert.equal(paused.structuredContent.broken,false)
+  assert.equal(paused.structuredContent.radio.at(-1).message,'Проверим лифт?')
+  assert.equal(paused.structuredContent.radio.at(-1).suggest,'break')
+  assert.equal(broken.structuredContent.radio.at(-1).message,'Смотри на второй лифт!')
+  assert.equal(again.structuredContent.radio.at(-1).message,'Поехали!')
+  assert.equal(cleared.structuredContent.radio.at(-1).speaker,'arena')
+  await Promise.all(['blue','gold'].map(speaker=>rpc(false,call('say',{speaker,message:speaker}))))
+  const [updated] = await rpc(true,call('facts'))
+  assert.deepEqual(updated.structuredContent.radio.slice(-2).map(m=>m.speaker).sort(),['blue','gold'])
 })

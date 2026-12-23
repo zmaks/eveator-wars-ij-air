@@ -5,7 +5,7 @@
       "name": "elevator-wars",
       "displayName": "Elevator Wars",
       "description": "Race two AI dispatchers in a pixel city. Change traffic, break a lift and benchmark strategies.",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "source": { "source": "local", "path": "./plugins/elevator-wars" }
     }
   ]

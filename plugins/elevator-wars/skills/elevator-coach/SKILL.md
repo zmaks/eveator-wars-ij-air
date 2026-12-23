@@ -4,6 +4,11 @@ description: Diagnose queues in Elevator Wars, write a dispatch strategy, benchm
 ---
 
 Read the live race with the Elevator Wars MCP tool `facts`. Default to blue for a solo challenge.
+When coaching a live race, call the MCP tool `say` with your side as `speaker` and a brief observation in the player's language.
+Use the actual queue counts or a specific floor. Explain what to watch while you test the strategy.
+After a deployment, send one follow-up with the measured result and a challenge. Use `suggest` for a relevant incident button.
+For example, suggest `conference` to test a strategy that sends more cars to the top floor.
+Keep messages under 180 characters. Omit `cues`. Skip radio calls for offline analysis or when the user wants silence.
 Use this CLI for offline races. Quote its path and each JSON argument.
 
 {{air-cli:io.github.zmaks.elevator-wars}}

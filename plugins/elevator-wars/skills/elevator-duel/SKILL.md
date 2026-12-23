@@ -7,6 +7,8 @@ Read `facts` through the Elevator Wars MCP server. For a duel, use the side the 
 If the assignment is missing, ask which side to play. Leave the other strategy, seed, events and race controls alone.
 Use the elevator-coach skill to develop and test your strategy. Give it a short name.
 Deploy only to your assigned side. Tell the referee when the strategy is ready.
+Use the coach's closing `say` message for your ready signal. Speak as your assigned side in the player's language.
+Tell the player what your strategy bets on and which queue to watch. Keep the host's cues intact.
 The referee restarts the race once both sides are ready.
 
 For a tournament or replay, use the CLI below. Read the latest strategies and events from `facts` first.

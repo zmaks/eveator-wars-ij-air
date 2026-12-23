@@ -9,6 +9,7 @@ covers:
   - ./elevator-wars/engine.mjs
   - ./elevator-wars/arena.mjs
   - ./elevator-wars/scene.mjs
+  - ./elevator-wars/radio.mjs
   - ./elevator-wars/page.html
 views:
   main:

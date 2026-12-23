@@ -23,4 +23,19 @@ Use the returned state to decide what to do.
 
 If the user asks only to view the results or keep the race paused, skip the control calls.
 If the MCP server is unavailable, report that the tab opened and the race status is unknown.
-Keep both strategies. Never reset the arena on a launch. Confirm the result in one short sentence.
+Keep both strategies. Never reset the arena on a launch.
+
+## Speak in the arena
+
+On launch, call the Elevator Wars MCP tool `say` once as `host`. Use the player's language.
+Write an original one-sentence challenge in `message`. Suggest one available action with `suggest`.
+For example, invite the player to press Conference +24 and guess which tower clears floor 12 first.
+Skip the suggestion for a finished race. Respect requests for a quiet launch.
+
+In the same call, write short `cues` for start, rush, conference, break, repair, limited, restored, halfway and finish.
+Give the player one thing to watch or try in each line. Keep every line under 180 characters.
+The app plays these lines locally when the corresponding events occur, even after your turn ends.
+Use `{blue}` and `{gold}` for the live queue totals and `{gap}` for the absolute point gap.
+Avoid predicting a winner. The app keeps cues across restarts, so leave out names and fixed scores.
+For a request to comment during a race, read facts again and send a timely hint with `say`.
+Never trigger an incident just to illustrate a hint. Confirm the result in one short sentence.
