@@ -1,0 +1,18 @@
+format: 1
+id: elevator-wars
+name: Elevator Wars
+description: Race two elevator dispatchers under the same traffic.
+server:
+  command: node
+  args: [./elevator-wars/server.mjs, --app]
+covers:
+  - ./elevator-wars/engine.mjs
+  - ./elevator-wars/arena.mjs
+  - ./elevator-wars/scene.mjs
+  - ./elevator-wars/page.html
+views:
+  main:
+    resource: ui://elevator-wars/main
+    place: editor
+agent:
+  tools: none

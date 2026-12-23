@@ -1,0 +1,73 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "elevator-wars",
+  "version": "1.0.0",
+  "extensions": {
+    "com.jetbrains.presentation": {
+      "displayName": "Elevator Wars"
+    },
+    "com.jetbrains.distribution": {
+      "schemaVersion": 1,
+      "tools": [
+        {
+          "id": "io.github.zmaks.elevator-wars",
+          "version": "1.0.0",
+          "binary": {
+            "darwin-aarch64": {
+              "archive": "https://github.com/zmaks/eveator-wars-ij-air/releases/download/v1.0.0/elevator-wars.tar.gz",
+              "sha256": "b50c1551a44c011948606d0236bb5621aabf5e8e91ff871cd1ab4e53feeeaa5d",
+              "cmd": "elevator-wars",
+              "requiredFiles": [
+                "elevator-wars",
+                "cli.mjs",
+                "engine.mjs",
+                "arena.mjs",
+                "server.mjs",
+                "scene.mjs"
+              ]
+            },
+            "darwin-x86_64": {
+              "archive": "https://github.com/zmaks/eveator-wars-ij-air/releases/download/v1.0.0/elevator-wars.tar.gz",
+              "sha256": "b50c1551a44c011948606d0236bb5621aabf5e8e91ff871cd1ab4e53feeeaa5d",
+              "cmd": "elevator-wars",
+              "requiredFiles": [
+                "elevator-wars",
+                "cli.mjs",
+                "engine.mjs",
+                "arena.mjs",
+                "server.mjs",
+                "scene.mjs"
+              ]
+            },
+            "linux-aarch64": {
+              "archive": "https://github.com/zmaks/eveator-wars-ij-air/releases/download/v1.0.0/elevator-wars.tar.gz",
+              "sha256": "b50c1551a44c011948606d0236bb5621aabf5e8e91ff871cd1ab4e53feeeaa5d",
+              "cmd": "elevator-wars",
+              "requiredFiles": [
+                "elevator-wars",
+                "cli.mjs",
+                "engine.mjs",
+                "arena.mjs",
+                "server.mjs",
+                "scene.mjs"
+              ]
+            },
+            "linux-x86_64": {
+              "archive": "https://github.com/zmaks/eveator-wars-ij-air/releases/download/v1.0.0/elevator-wars.tar.gz",
+              "sha256": "b50c1551a44c011948606d0236bb5621aabf5e8e91ff871cd1ab4e53feeeaa5d",
+              "cmd": "elevator-wars",
+              "requiredFiles": [
+                "elevator-wars",
+                "cli.mjs",
+                "engine.mjs",
+                "arena.mjs",
+                "server.mjs",
+                "scene.mjs"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elevator Wars</title>
+<style>
+body { margin:0; padding:14px; }
+main { max-width:1060px; margin:auto }
+header, .row, .score { display:flex; align-items:center; gap:8px; flex-wrap:wrap }
+header, .score { justify-content:space-between }
+h1 { margin:0; font-size:18px; font-weight:600 }
+.row { margin:10px 0 }
+#stage svg { display:block; width:100%; max-height:58vh; margin:auto }
+#stage { background:#101629; border-radius:6px }
+.teams { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:12px 0 }
+article { border-left:3px solid var(--team); padding:2px 10px }
+#blue { --team:#58d7ff }
+#gold { --team:#ffc35e }
+.score strong { font-size:16px; overflow-wrap:anywhere }
+small, .muted { color:var(--color-text-secondary); font-size:12px }
+#alert { color:var(--color-text-danger) }
+#result { font-weight:600 }
+#clock, .teams, #result { font-variant-numeric:tabular-nums }
+#timeline { height:4px; margin:10px 0; background:var(--color-border-primary) }
+#progress { height:100%; background:var(--air-color-accent) }
+input { width:88px }
+.stats { display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:4px }
+@media(max-width:550px) {
+ body {padding:8px} article {padding:0 5px} .teams {gap:5px}
+ .score strong { font-size:13px } .stats {font-size:11px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Elevator Wars</h1><span id="result" role="status">Connecting…</span><span id="clock" class="tabular-nums"></span></header>
+<div id="timeline"><div id="progress"></div></div>
+<div class="teams"><article id="blue"></article><article id="gold"></article></div>
+<div id="stage"></div>
+<div class="row">
+  <button class="btn-primary" id="pause">Pause</button>
+  <div class="segmented" role="group" aria-label="Speed">
+    <button data-speed="1">1×</button><button data-speed="2">2×</button><button data-speed="4">4×</button><button data-speed="8">8×</button>
+  </div>
+  <label>Seed <input id="seed" type="number" min="1" max="2147483647" required></label>
+  <button id="restart">Restart</button>
+  <button id="reset" title="Restore both strategies and seed 42">Reset defaults</button>
+</div>
+<div class="row">
+  <button data-event="rush">Lobby rush +24</button>
+  <button data-event="conference">Conference +24</button>
+  <button data-event="break" id="break">Break lift 2</button>
+  <button data-event="blackout" id="power">Limit power</button>
+</div>
+<div id="alert" role="alert"></div>
+<div id="log" class="muted"></div>
+<p class="muted">Lower cost wins. Each second costs 2 per waiting passenger and 1 per rider. Each floor traveled costs 1.
+Red passengers have waited at least 30 seconds. A lift shows its rider count.</p>
+</main>
+<script type="module">
+/* inline scene */
+const el = id => document.getElementById(id)
+const post = data => parent.postMessage({jsonrpc:'2.0', ...data}, '*')
+let serial = 0, last, busy = false
+const pending = new Map()
+function request(method, params) {
+  return new Promise((resolve,reject) => {
+    const id = ++serial
+    const timer = setTimeout(() => { pending.delete(id); reject(Error('Air did not respond. Reopen Elevator Wars.')) },10000)
+    pending.set(id,{resolve,reject,timer})
+    post({id,method,params})
+  })
+}
+function theme(context) {
+  if (!context) return
+  for (const vars of [context.styles?.variables,context['com.jetbrains.air/variables']])
+    for (const [name,value] of Object.entries(vars ?? {})) document.documentElement.style.setProperty(name,value ?? '')
+  for (const style of document.querySelectorAll('[data-kit]')) style.media = style.dataset.kit === context.theme ? 'all' : 'not all'
+}
+window.addEventListener('message', event => {
+  const m = event.data
+  if (event.source !== parent || m?.jsonrpc !== '2.0') return
+  if (m.method === 'ui/notifications/host-context-changed') theme(m.params)
+  else if (m.method && m.id !== undefined) post({id:m.id,result:{}})
+  else if (!m.method && pending.has(m.id)) {
+    const p = pending.get(m.id)
+    clearTimeout(p.timer)
+    pending.delete(m.id)
+    if (m.error) p.reject(Error(m.error.message))
+    else p.resolve(m.result)
+  }
+})
+function textNode(tag, text) {
+  const node = document.createElement(tag)
+  node.textContent = text
+  return node
+}
+function render(s) {
+  const done = s.time >= s.duration
+  const gap = s.blue.cost - s.gold.cost
+  const leader = gap < 0 ? 'Blue' : 'Gold'
+  el('result').textContent = gap === 0 ? (done ? 'Draw' : 'Level') :
+    leader + (done ? ' wins by ' : ' leads by ') + Math.abs(gap)
+  el('clock').textContent = (s.paused ? 'Paused · ' : '') + s.time + ' / ' + s.duration + ' s'
+  el('progress').style.width = 100*s.time/s.duration + '%'
+  if (!last || last.seed !== s.seed) el('seed').value = s.seed
+  for (const side of ['blue','gold']) {
+    const t = s[side], score = document.createElement('div'), stats = document.createElement('div')
+    score.className = 'score'
+    stats.className = 'stats'
+    score.append(textNode('strong',side.toUpperCase() + ' · ' + t.strategy.name),textNode('strong',t.cost + ' pts'))
+    for (const value of [t.waiting+' waiting', t.delivered+' served', t.oldest+'s oldest']) stats.append(textNode('span',value))
+    el(side).replaceChildren(score,stats)
+  }
+  if (!last || last.time !== s.time || last.broken !== s.broken || last.arrivals !== s.arrivals || last.seed !== s.seed) {
+    const doc = new DOMParser().parseFromString(scene(s,matchMedia('(prefers-reduced-motion: reduce)').matches ? null : last),'image/svg+xml')
+    el('stage').replaceChildren(document.importNode(doc.documentElement,true))
+  }
+  el('pause').textContent = done ? 'Race finished' : s.paused ? 'Play' : 'Pause'
+  el('pause').disabled = done
+  el('break').dataset.event = s.broken ? 'repair' : 'break'
+  el('break').textContent = s.broken ? 'Repair lift 2' : 'Break lift 2'
+  el('power').textContent = s.power ? 'Restore power' : 'Limit power'
+  for (const b of document.querySelectorAll('[data-speed]')) b.setAttribute('aria-pressed',String(+b.dataset.speed === s.speed))
+  for (const b of document.querySelectorAll('[data-event]')) b.disabled = done || s.events.length >= 40
+  el('log').textContent = ['Seed '+s.seed,s.arrivals+' passengers',...s.events.slice(-3).map(e=>e.at+'s '+e.type)].join(' · ')
+  last = s
+}
+async function call(name,args={}) {
+  const result = await request('tools/call',{name,arguments:args})
+  if (result.isError) throw Error(result.content[0].text)
+  render(result.structuredContent ?? JSON.parse(result.content[0].text))
+}
+function failure(e) { el('alert').textContent = e.message }
+async function act(name,args) {
+  el('alert').textContent = ''
+  try { await call(name,args) } catch (e) { failure(e) }
+}
+el('pause').onclick = () => act('control',{command:last?.paused?'play':'pause'})
+el('restart').onclick = () => {
+  if (el('seed').reportValidity()) act('control',{command:'restart',seed:el('seed').valueAsNumber})
+}
+el('reset').onclick = () => act('control',{command:'reset'})
+for (const b of document.querySelectorAll('[data-speed]')) b.onclick = () => act('control',{command:'speed',speed:+b.dataset.speed})
+for (const b of document.querySelectorAll('[data-event]')) b.onclick = () => act('event',{type:b.dataset.event})
+try {
+  const {htmlKitCss} = await import('/.air/html-kit.js')
+  for (const mode of ['light','dark']) {
+    const style = document.createElement('style')
+    style.dataset.kit = mode
+    style.textContent = htmlKitCss(mode === 'dark')
+    document.head.prepend(style)
+  }
+} catch (e) { console.warn(e.message) }
+try {
+  const init = await request('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'elevator-wars',version:'1.0.0'},appCapabilities:{}})
+  theme(init.hostContext)
+  post({method:'ui/notifications/initialized',params:{}})
+  await call('facts')
+  setInterval(async () => {
+    if (busy || document.hidden) return
+    busy = true
+    try { await call(last.paused || last.time === last.duration ? 'facts' : 'tick') }
+    catch (e) { failure(e) }
+    finally { busy = false }
+  },200)
+} catch(e) { failure(e) }
+</script>
+</body>
+</html>
