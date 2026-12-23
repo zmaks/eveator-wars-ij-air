@@ -113,6 +113,10 @@ You can also ask the agent to run the show. It uses the MCP tool `event` to trig
 
 ## How the plugin works
 
+![Skills guide the Air agent as it tests strategies with the CLI and updates the live arena through MCP.](docs/architecture.gif)
+
+[Open the animated SVG](https://raw.githubusercontent.com/zmaks/eveator-wars-ij-air/main/docs/architecture.svg)
+
 | Part | What it does |
 | --- | --- |
 | [Custom App](plugins/elevator-wars/apps/elevator-wars.yaml) | Runs the clock, draws the towers and handles audience controls. |
